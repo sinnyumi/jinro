@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>조리제빵과 진로활동 기초자료 제출</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --bg: #fffbeb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif; }
+    body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { background: var(--card); padding: 24px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; border-top: 5px solid var(--primary); }
+    header h1 { margin: 0 0 8px; font-size: 1.45rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card { background: var(--card); padding: 22px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 16px; }
+    .card h2 { margin: 0 0 14px; font-size: 1.1rem; color: #92400e; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.95rem; transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    textarea { min-height: 70px; resize: vertical; }
+    .activity-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; transition: background 0.2s; }
+    .activity-item.checked { background: #fef3c733; border-color: #fcd34d; }
+    .activity-header { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .activity-header input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+    .activity-header span { font-weight: 600; font-size: 0.96rem; }
+    .activity-body { margin-top: 10px; display: none; }
+    .activity-item.checked .activity-body { display: block; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 8px; }
+    .btn-submit {
+      width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none;
+      border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-submit:hover { background: var(--primary-hover); }
+    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+    .status { margin-top: 14px; padding: 12px; border-radius: 8px; text-align: center; font-weight: 600; display: none; }
+    .status.ok { display: block; background: #dcfce7; color: #166534; }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>조리제빵과 진로활동 기초자료 제출</h1>
+      <p>1년간 참여한 활동을 체크하고, 구체적으로 무엇을 했는지·무엇을 배우고 느꼈는지 적어 제출해 주세요. (제출된 내용은 담당 교사 스프레드시트로 바로 저장됩니다.)</p>
+    </header>
+
+    <form id="careerForm">
+      <div class="card">
+        <h2>기본 정보</h2>
+        <div class="grid">
+          <div>
+            <label for="studentId">학번 *</label>
+            <input type="text" id="studentId" required placeholder="예: 10305" />
+          </div>
+          <div>
+            <label for="studentName">이름 *</label>
+            <input type="text" id="studentName" required placeholder="예: 홍길동" />
+          </div>
+          <div>
+            <label for="careerGoal">진로희망사항 *</label>
+            <input type="text" id="careerGoal" required placeholder="예: 호텔 조리사 / 파티시에" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1년간 참여한 진로활동 선택 및 작성</h2>
+        <p class="hint">참여한 활동을 체크하면 입력 칸이 열립니다. 해당 없는 활동은 체크하지 않아도 됩니다.</p>
+        <div id="activityList"></div>
+
+        <div class="activity-item checked" style="margin-top: 16px;">
+          <label for="extraActivity">기타 활동 (위 목록에 없는 활동이 있다면 작성)</label>
+          <textarea id="extraActivity" placeholder="예: 제과제빵 동아리 활동, 지역 봉사활동, 자격증 취득 과정 등"></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">제출하기</button>
+      <div id="statusMsg" class="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const GAS_WEB_APP_URL = "여기에_웹_앱_URL을_입력하세요";
+
+    const ACTIVITIES = [
+      { title: "1. 진로 설계 작성 및 상담", hint: "예: 조리제빵 관련 자격증 취득 목표와 3년간 진로 로드맵 상담 내용" },
+      { title: "2. 전공탐색활동", hint: "예: 제과·제빵·조리·외식경영 등 전공 분야 탐색 및 알게 된 점" },
+      { title: "3. 일자리 NEW 365 매칭데이", hint: "예: 관심 외식·베이커리 기업 부스 방문, 채용 조건·질의응답 내용" },
+      { title: "4. 직업 기초 계획 및 능력 분석하기", hint: "예: 본인에게 필요한 의사소통·문제해결·위생관리 능력 분석 결과" },
+      { title: "5. 찾아가는 청소년 노동인권 교육", hint: "예: 노동법, 근로 권리, 최저임금 교육을 통해 새롭게 알게 된 점" },
+      { title: "6. 취업역량강화를 위한 바이오직무 전문직업인 특강", hint: "예: 발효 미생물·식품 영양·소재 개발 등 조리제빵과 연결해 배운 점" },
+      { title: "7. 직업체험글짓기활동", hint: "예: 실습·체험 중 기억에 남는 경험과 글로 정리하며 다짐한 내용" },
+      { title: "8. 취업 희망 기업 분석하기", hint: "예: 희망 호텔·베이커리·식품기업의 인재상, 대표 메뉴, 위생 기준 분석" },
+      { title: "9. D&J 입시박람회", hint: "예: 조리·외식·호텔 관련 대학/학과 상담 내용 및 진학·취업 고민" },
+      { title: "10. 직업적성 탐색활동", hint: "예: 적성검사 결과와 조리사·파티시에 직무와의 적합성 확인" },
+      { title: "11. 직업기초능력기반 자기소개하기", hint: "예: 나의 강점(성실성, 위생관념, 협업 등)을 담아 발표한 내용" },
+      { title: "12. 전문직업인 및 졸업선배 초청 진로 특강", hint: "예: 현장 선배의 조언 중 가장 와닿았던 점과 나의 실습 태도 변화" },
+      { title: "13. 꿈끼계획 및 학업계획서 작성", hint: "예: 자격증 취득 계획, 학업 목표, 방과후/실습 노력 계획" },
+      { title: "14. 협약형 특성화고 협약기업 전문가 초청 특강", hint: "예: 현장 전문가가 강조한 HACCP 위생, 레시피 표준화, 실무 역량" },
+      { title: "15. 근로계약서 작성하기", hint: "예: 근로조건(임금, 시간, 휴게 등) 확인 및 직접 작성해 본 소감" },
+      { title: "16. 교내기능경기대회", hint: "예: 참가 종목(조리/제과/제빵), 연습 과정, 시간·위생 관리 및 결과" },
+      { title: "17. 꿈끼 발표대회", hint: "예: 발표 주제(진로 목표, 메뉴 기획 등), 준비 과정 및 느낀 점" }
+    ];
+
+    const listEl = document.getElementById('activityList');
+    ACTIVITIES.forEach((act, idx) => {
+      const div = document.createElement('div');
+      div.className = 'activity-item';
+      div.innerHTML = `
+        <div class="activity-header" onclick="toggleItem(${idx})">
+          <input type="checkbox" id="chk_${idx}" onclick="event.stopPropagation(); syncCheck(${idx})" />
+          <span>${act.title}</span>
+        </div>
+        <div class="activity-body">
+          <div class="hint">${act.hint}</div>
+          <textarea id="txt_${idx}" placeholder="무엇을 했고, 무엇을 배우고 느꼈는지 적어주세요."></textarea>
+        </div>
+      `;
+      listEl.appendChild(div);
+    });
+
+    function toggleItem(idx) {
+      const chk = document.getElementById(`chk_${idx}`);
+      chk.checked = !chk.checked;
+      syncCheck(idx);
+    }
+
+    function syncCheck(idx) {
+      const chk = document.getElementById(`chk_${idx}`);
+      chk.closest('.activity-item').classList.toggle('checked', chk.checked);
+    }
+
+    document.getElementById('careerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const status = document.getElementById('statusMsg');
+
+      if (!GAS_WEB_APP_URL.startsWith('https://')) {
+        status.className = 'status err';
+        status.textContent = 'Google Apps Script 웹 앱 URL이 아직 설정되지 않았습니다.';
+        return;
+      }
+
+      const payload = {
+        studentId: document.getElementById('studentId').value.trim(),
+        studentName: document.getElementById('studentName').value.trim(),
+        careerGoal: document.getElementById('careerGoal').value.trim(),
+        activities: ACTIVITIES.map((_, idx) => {
+          const checked = document.getElementById(`chk_${idx}`).checked;
+          return checked ? document.getElementById(`txt_${idx}`).value.trim() : '';
+        }),
+        extraActivity: document.getElementById('extraActivity').value.trim()
+      };
+
+      btn.disabled = true;
+      btn.textContent = '제출 중...';
+      status.className = 'status';
+      status.style.display = 'none';
+
+      try {
+        await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        status.className = 'status ok';
+        status.textContent = '정상적으로 제출되었습니다! 수고했습니다.';
+        document.getElementById('careerForm').reset();
+        ACTIVITIES.forEach((_, idx) => syncCheck(idx));
+      } catch (err) {
+        status.className = 'status err';
+        status.textContent = '제출 중 오류가 발생했습니다. 다시 시도해 주세요.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '제출하기';
+      }
+    });
+  </script>
+</body>
+</html>
