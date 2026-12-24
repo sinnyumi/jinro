@@ -37,7 +37,7 @@
     .activity-header span { font-weight: 600; font-size: 0.96rem; }
     .activity-body { margin-top: 10px; display: none; }
     .activity-item.checked .activity-body { display: block; }
-    .hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 8px; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin: 4px 0 8px; white-space: pre-line; }
     .btn-submit {
       width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none;
       border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
@@ -106,8 +106,10 @@
       { title: "9. D&J 입시박람회", hint: "예: 조리·외식·호텔 관련 대학/학과 상담 내용 및 진학·취업 고민" },
       { title: "10. 직업적성 탐색활동", hint: "예: 적성검사 결과와 조리사·파티시에 직무와의 적합성 확인" },
       { title: "11. 직업기초능력기반 자기소개하기", hint: "예: 나의 강점(성실성, 위생관념, 협업 등)을 담아 발표한 내용" },
-      { title: "12. 전문직업인 및 졸업선배 초청 진로 특강", hint: "예: 현장 선배의 조언 중 가장 와닿았던 점과 나의 실습 태도 변화/혜전대학교 교수(전 루가밀팩토리 근무)제과제빵의 기술과 열정, 미래를 빚다 특강/파티세리 소신 쉐프-마들렌의 이해
-" },
+      {
+        title: "12. 전문직업인 및 졸업선배 초청 진로 특강",
+        hint: "예: 현장 선배의 조언 중 가장 와닿았던 점과 나의 실습 태도 변화 / 혜전대학교 교수(전 루가밀팩토리 근무) 제과제빵의 기술과 열정, 미래를 빚다 특강 / 파티세리 소신 쉐프 - 마들렌의 이해"
+      },
       { title: "13. 꿈끼계획 및 학업계획서 작성", hint: "예: 자격증 취득 계획, 학업 목표, 방과후/실습 노력 계획" },
       { title: "14. 최근에 단체사진찍었던 남자선생 협약형 특성화고 협약기업 전문가 초청 특강", hint: "예: 현장 전문가가 강조한 HACCP 위생, 레시피 표준화, 실무 역량" },
       { title: "15. 근로계약서 작성하기", hint: "예: 근로조건(임금, 시간, 휴게 등) 확인 및 직접 작성해 본 소감" },
@@ -151,6 +153,13 @@
       if (!GAS_WEB_APP_URL.startsWith('https://')) {
         status.className = 'status err';
         status.textContent = 'Google Apps Script 웹 앱 URL이 아직 설정되지 않았습니다.';
+        return;
+      }
+
+      const checkedCount = ACTIVITIES.filter((_, idx) => document.getElementById(`chk_${idx}`).checked).length;
+      if (checkedCount < 4) {
+        status.className = 'status err';
+        status.textContent = '활동을 4개 이상 체크해 주세요.';
         return;
       }
 
